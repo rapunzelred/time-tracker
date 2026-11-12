@@ -9,57 +9,66 @@
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
+
         <!-- header of the website -->
-        <h1>time tracker</h1>
+         <header>
+            <h1>time tracker</h1>
+         </header>
         
-        <!-- timer -->
-        <div id="timer">
-            <div id="display">
-                00.00.00
-            </div>
-            <div id="controls">
-                <!-- start/stop button -->
-                <button id="start/stop button">start/stop</button>
-                <!-- time category drop down menu -->
-                <div class="dropdown">
-                    <button>subject</button>
-                    <div class="content">
-                        <a>ana3</a>
-                        <a>exphys3</a>
-                        <a>theo2</a>
-                        <a>neural networks</a>
-                        <a>wipro</a>
+         <!-- main content: timer, save list-->
+        <main>
+
+            <!-- timer -->
+            <div id="timer">
+                <div id="display">
+                    00.00.00
+                </div>
+                <div id="controls">
+
+                    <!-- start/stop button -->
+                    <button id="start/stop button">start/stop</button>
+
+                    <!-- time category drop down menu -->
+                    <div class="dropdown">
+                        <button>subject</button>
+                        <div class="content">
+                            <a>ana3</a>
+                            <a>exphys3</a>
+                            <a>theo2</a>
+                            <a>neural networks</a>
+                            <a>wipro</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- time save list -->
-        <table>
-            <thead>
-                <tr>
-                    <th>category</th>
-                    <th>start time</th>
-                    <th>stop time</th>
-                    <th>duration</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <th>$example$</th>      <!-- all place-holder examples in $$ -->
-                    <td>$examlpe$</td>
-                    <td>$examlpe$</td>
-                    <td>$exxx$</td>
-                </tr>
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th>total</th>
-                    <td>$500$</td>
-                    <td>$390$</td>
-                    <td>$300$</td>              
-                </tr>
-            </tfoot>
-        </table>
+            <!-- time save list -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>category</th>
+                        <th>start time</th>
+                        <th>stop time</th>
+                        <th>duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>$example$</th>      <!-- all place-holder examples in $$ -->
+                        <td>$examlpe$</td>
+                        <td>$examlpe$</td>
+                        <td>$exxx$</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>total</th>
+                        <td>$500$</td>
+                        <td>$390$</td>
+                        <td>$300$</td>              
+                    </tr>
+                </tfoot>
+            </table>
+        </main>
     </body>
 </html>
