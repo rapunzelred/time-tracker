@@ -23,7 +23,7 @@ let start_time;
 let stop_time;
 
 /* defining what happens when the timer runs*/
-function update_Display(start_time) {   // do i need to also pass in display?
+function update_Display(start_time) {
     let relative_time = Date.now() - start_time;
     let sec_to = 1000;
     let min_to = sec_to * 60;
