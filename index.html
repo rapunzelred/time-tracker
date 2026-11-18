@@ -1,74 +1,64 @@
 <!DOCTYPE html>
-<html lang="en-US">
-    <head>
-        <meta charset="utf-8" />
-        <title>time tracker</title>
-        <meta name="description" content="A simple web app that saves 
-        tracked time by specified categories" />
-        <meta name="author" content="rapunzelred" />
-        <link rel="stylesheet" href="style.css" />
-    </head>
-    <body>
-
-        <!-- header of the website -->
-         <header>
-            <h1>time tracker</h1>
-         </header>
-        
-         <!-- main content: timer, save list-->
-        <main>
-
-            <!-- timer -->
-            <div id="timer">
-                <div id="display">
-                    00.00.00
-                </div>
-                <div id="controls">
-
-                    <!-- start/stop button -->
-                    <button id="start/stop button">start/stop</button>
-
-                    <!-- time category drop down menu -->
-                    <div class="dropdown">
-                        <button id="dropdownbutton">subject</button>
-                        <div class="content">
-                            <a>ana3</a>
-                            <a>exphys3</a>
-                            <a>theo2</a>
-                            <a>neural networks</a>
-                            <a>wipro</a>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>time tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600" rel="stylesheet">
+</head>
+<body>
+    <header><h1>time tracker</h1> <p id="authorSec">Made by <a id="link" href="https://github.com/rapunzelred/" target="_blank">rapunzelred</a></p></header>
+    <main>
+        <p>This is a time tracker. You can set the category you want to 
+            track and save your times to the table. Happy tracking :) 
+        </p>
+        <section id="timer">
+            <h2>Timer</h2>
+            <div id="timerContainer">
+                <div id="display">00.00.00</div>
+                <div id="buttonContainer">
+                    <button id="starStopBtn">start/stop</button>
+                    <button id="resetBtn">Reset</button>
+                    <div class="saveContainer">
+                        <button id="saveBtn">Save</button>
+                        <div class="options">
+                            <button id="ana3Btn">ana3</button>
+                            <button id="theo2Btn">theo2</button>
+                            <button id="exphys3Btn">exphys3</button>
+                            <button id="nnBtn">neural net</button>
+                            <button id="projectsBtn">projects</button>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- time save list -->
-            <table>
-                <thead>
-                    <tr>
-                        <th>category</th>
-                        <th>start time</th>
-                        <th>stop time</th>
-                        <th>duration</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th>$example$</th>      <!-- all place-holder examples in $$ -->
-                        <td>$examlpe$</td>
-                        <td>$examlpe$</td>
-                        <td>$exxx$</td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th>total</th>
-                        <td>$500$</td>
-                        <td>$390$</td>
-                        <td>$300$</td>              
-                    </tr>
-                </tfoot>
-            </table>
-        </main>
-    </body>
+        </section>
+        <section>
+        <h2>Tracker</h2>
+        <div class="tableWraper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>elapsed</th>
+                    <th>start</th>
+                    <th>end</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>$example$</th>
+                    <td>$example$</td>
+                    <td>$example$</td>
+                    <td>$example$</td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+        </section>
+    </main>
+   <script src="script.js"></script>
+</body>
 </html>

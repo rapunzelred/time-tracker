@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-US">
+    <head>
+        <meta charset="utf-8" />
+        <title>time tracker</title>
+        <meta name="description" content="A simple web app that saves 
+        tracked time by specified categories" />
+        <meta name="author" content="rapunzelred" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+
+        <!-- header of the website -->
+         <header>
+            <h1>time tracker</h1>
+         </header>
+        
+         <!-- main content: timer, save list-->
+        <main>
+
+            <!-- timer -->
+            <div id="timer">
+                <div id="display">
+                    00.00.00
+                </div>
+                <div id="controls">
+
+                    <!-- start/stop button -->
+                    <button id="start/stop button">start/stop</button>
+
+                    <!-- time category drop down menu -->
+                    <div class="dropdown">
+                        <button id="dropdownbutton">subject</button>
+                        <div class="content">
+                            <a>ana3</a>
+                            <a>exphys3</a>
+                            <a>theo2</a>
+                            <a>neural networks</a>
+                            <a>wipro</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- time save list -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>category</th>
+                        <th>start time</th>
+                        <th>stop time</th>
+                        <th>duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>$example$</th>      <!-- all place-holder examples in $$ -->
+                        <td>$examlpe$</td>
+                        <td>$examlpe$</td>
+                        <td>$exxx$</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>total</th>
+                        <td>$500$</td>
+                        <td>$390$</td>
+                        <td>$300$</td>              
+                    </tr>
+                </tfoot>
+            </table>
+        </main>
+    </body>
+</html>

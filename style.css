@@ -1,59 +1,117 @@
 * {
     box-sizing: border-box;
 }
-
+:root {
+  --bg: #012f25;
+  --text: #fc7d14;
+  --line: #faf2a0;
+  --hov: #011f18;
+}
 html {
-    background-color: #0c0c16;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Poppins", sans-serif;
+}
+header {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  margin: 0;
+}
+main {
+  margin: 50px;
+}
+#timerContainer {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  border: 2px var(--line) solid;
+  border-radius: 10px;
+}
+#display {
+  text-align: center;
+  font-size: 4em;
+  border-bottom: 2px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+#buttonContainer {
+  text-align: center;
+  padding: 5px;
+}
+button {
+  width: 100px;
+  font-size: 1.2em;
+  margin: 5px;
+  background-color: var(--bg);
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 5px;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+button:hover {
+  background-color: var(--hov);
+}
+
+table {
+  margin: auto;
+  margin-top: 50px;
+}
+#tableWrapper {
+  overflow-x: auto;
+}
+
+th, td {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: 200px;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+h1 {
+  display: inline-block;
+  font-size: 3em;
+}
+h2 {
+  text-align: center;
+  font-size: 2.2em;
 }
 #timer {
-    margin: auto;
-    background-color: #6666ff;
-    width: 400px;
-    padding: 20px;
-    border-radius: 20px;
-}
-#controls {
-    display: flex;
-    background-color: beige;
-}
-h1 {
-    color: #b8baff;
-}
-#controls button {
-    background-color:#b8baff;
-    border: none;
-    width: 80px;
-    padding: 5px 5px;
-    height: 40px;
-    border-radius: 120px;
-    cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 60px;
 }
 
-#display {
-    text-align: center;
-    background-color: aqua;
-    margin: auto;
-    font-size: 60px;
+#authorSec {
+  margin: auto 15px;
 }
 
-.dropdown a{
-    display: block;
-    color: black;
-    width: 80px;
-    min-height: 20px;
-    text-align: center;
-    background-color:#acafff;
-    border: 1px black;
+#link {
+  color: var(--text);
 }
-.content {
-    display: none;
-    position: absolute;
+#link:hover {
+  color: var(--line);
 }
 
-.dropdown:hover .content {
-    display: block;
+/* making the dropdown menu */
+.saveContainer {
+  position: relative;
+  display: inline-block;
+}
+.options {
+  position: absolute;
+  z-index: 10;
+  margin-left: 5px;
+}
+#saveBtn {
+  margin-bottom: 0;
+}
+.saveContainer .options button {
+  display: none;
+  margin: 0;
 }
 
-.dropdown:hover #dropdownbutton{
-    border-radius: 0px;
+.saveContainer:hover .options button {
+  display: block;
 }
