@@ -7,6 +7,7 @@
             - set the start time with date  done
             - get the start button and set runnning to true/false   done
             - if running, update the display
+                - got the animation logic and basic structure, jsut need to find a smart way to convert time time in miliseconds to the distinct minutes, seconds and hours without 20 if loops
             - when set to not running, save stop_time, stop updating
     - make dropdown menu work 
         - clicking at a button in the dropdown menu sellects the category for a stopped timer.
