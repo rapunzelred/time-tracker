@@ -7,7 +7,7 @@
             - set the start time with date  done
             - get the start button and set runnning to true/false   done
             - if running, update the display
-                - got the animation logic and basic structure, jsut need to find a smart way to convert time time in miliseconds to the distinct minutes, seconds and hours without 20 if loops
+                - works, but the animation is shaky, prob because we update all the values so often, also we see is 0.0.0... at the beginning
             - when set to not running, save stop_time, stop updating
     - make dropdown menu work 
         - clicking at a button in the dropdown menu sellects the category for a stopped timer.
@@ -24,21 +24,24 @@ let stop_time;
 
 /* defining what happens when the timer runs*/
 function update_Display(start_time) {   // do i need to also pass in display?
-    let hour_to_min = 60;
-    let min_to_sec = hour_to_min;
-    let sec_to_milisec = 1000;
-    let milisec10;
-    let sec;
-    let min;
-    let hours;
     let relative_time = Date.now() - start_time;
-    if (relative_time > sec_to_milisec) {
+    let sec_to = 1000;
+    let min_to = sec_to * 60;
+    let hours_to = min_to * 60;
 
-    }
-    else {
-        milisec10 = Math.round(relative_time / 10);
-        display.textContent = `00.00.${milisec10}`;
-    }
+    let hours = Math.floor(relative_time / hours_to);
+    relative_time -= hours * hours_to;
+
+    let min = Math.floor(relative_time / min_to);
+    relative_time -= min * min_to;
+
+    let sec = Math.floor(relative_time / sec_to);
+    relative_time -= sec * sec_to;
+
+    milisec10 = Math.round(relative_time / 10);
+
+    if (hours === 0) {display.textContent = `${hours}.${min}.${sec}.${milisec10}`}
+    else {display.textContent = `${min}.${sec}.${milisec10}`}
 }
 
 
