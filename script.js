@@ -7,9 +7,11 @@
             - set the start time with date  done
             - get the start button and set runnning to true/false   done
             - if running, update the display    done
-            - when set to not running, save stop_time, stop updating    working on
+            - when set to not running, save stop_time, stop updating    done
+            - add reset button functionality    done
     - make dropdown menu work 
-        - clicking at a button in the dropdown menu sellects the category for a stopped timer.
+        - clicking at a button in the dropdown menu sellects the category of the current timer.
+        - we also reset the timer   done
     - make the save table work 
         - saving in the dropwdown menu saves category, start, stop, elapsed into a new tr with th,td,td,td
 */
@@ -18,6 +20,8 @@
     - first: only update the values if they actually change. wrong goal. the values changing so fast wasnt actually a problem. the problem was the milisecond counter jumping between 1-3 digits, 
     and also the poppins fond didnt support tabular-nums.
     - second: when set to not running, save stop_time, stop updating
+    - reset button implemented
+    - started implementation of save
 */
 
 /* -----------------------------------------------------FIRST SECTION: making the timer work-----------------------------------------------------*/
@@ -84,3 +88,18 @@ function reset() {
     }
 }
 reset_btn.onclick = reset;
+
+/*-----------------------------------------------------SECTION TWO: SAVE BUTTON-----------------------------------------------------*/
+
+const opt_btn_container = document.getElementById("options");
+const opt_btn_content = ["ana3", "theo2", "exphys3", "neural net", "projects"]; // TODO: list is hardcoded??
+const opt_btns = document.getElementsByClassName("optBtns");
+let selected_option;
+
+/* if we click one of the opt_btns we reset the timer*/
+opt_btn_container.onclick = reset;  // TODO: is this really needed? could just do it when button pressed
+
+/* if we click on the 0th button we select the content of the button as selected_option */
+document.getElementById(opt_btns[0].id).onclick = function() {  // TODO: no loop?
+    selected_option = opt_btn_content[0];
+}
