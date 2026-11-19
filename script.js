@@ -20,12 +20,12 @@
     - second: when set to not running, save stop_time, stop updating
 */
 
+/* -----------------------------------------------------FIRST SECTION: making the timer work-----------------------------------------------------*/
 const display = document.getElementById("display");
 const start_stop_btn = document.getElementById("startStopBtn");
-
-/* first section: making the timer work*/
 let start_time;
 let stop_time;
+let update;
 
 /* defining what happens when the timer runs*/
 function update_Display(start_time) {
@@ -58,12 +58,17 @@ let running = false; // tracks if the timer is running or not
 start_stop_btn.onclick = function() {
     if (!running) {
         running = true;
-        start_time = Date.now(); // get the start time
-        let update = setInterval(update_Display, 10, start_time);
+        if (start_time === undefined) { // if start time is not defined/ there is no time already on the display, we get a new one
+            start_time = Date.now(); // get the start time
+        }
+        else {  // if we are only resuming, add the time which passed since stopping to the start, since the start time is absolute
+            start_time += Date.now() - stop_time;
+        }
+        update = setInterval(update_Display, 10, start_time);
     }
     else {
+        clearInterval(update);
         running = false;
         stop_time = Date.now();
     }
 }
-
