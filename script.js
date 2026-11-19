@@ -75,7 +75,7 @@ start_stop_btn.onclick = function() {
 }
 
 /* defining functionality of the reset button */
-reset_btn.onclick = function() {
+function reset() {
     start_time = undefined; // reseting the start_time
     display.textContent = `00.00.00`;   // reseting the display
     if (running) {  // if running we stop the timer
@@ -83,3 +83,4 @@ reset_btn.onclick = function() {
         running = false;
     }
 }
+reset_btn.onclick = reset;
