@@ -23,6 +23,7 @@
 /* -----------------------------------------------------FIRST SECTION: making the timer work-----------------------------------------------------*/
 const display = document.getElementById("display");
 const start_stop_btn = document.getElementById("startStopBtn");
+const reset_btn = document.getElementById("resetBtn");
 let start_time;
 let stop_time;
 let update;
@@ -70,5 +71,15 @@ start_stop_btn.onclick = function() {
         clearInterval(update);
         running = false;
         stop_time = Date.now();
+    }
+}
+
+/* defining functionality of the reset button */
+reset_btn.onclick = function() {
+    start_time = undefined; // reseting the start_time
+    display.textContent = `00.00.00`;   // reseting the display
+    if (running) {  // if running we stop the timer
+        clearInterval(update);
+        running = false;
     }
 }
