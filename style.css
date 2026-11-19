@@ -10,7 +10,7 @@
 html {
   background-color: var(--bg);
   color: var(--text);
-  font-family: "Poppins", sans-serif;
+  font-family: monospace, sans-serif;
 }
 header {
   display: flex;

@@ -6,13 +6,18 @@
         -currently doing:
             - set the start time with date  done
             - get the start button and set runnning to true/false   done
-            - if running, update the display
-                - works, but the animation is shaky, prob because we update all the values so often, also we see is 0.0.0... at the beginning
-            - when set to not running, save stop_time, stop updating
+            - if running, update the display    done
+            - when set to not running, save stop_time, stop updating    working on
     - make dropdown menu work 
         - clicking at a button in the dropdown menu sellects the category for a stopped timer.
     - make the save table work 
         - saving in the dropwdown menu saves category, start, stop, elapsed into a new tr with th,td,td,td
+*/
+
+/* --------19.11:--------
+    - first: only update the values if they actually change. wrong goal. the values changing so fast wasnt actually a problem. the problem was the milisecond counter jumping between 1-3 digits, 
+    and also the poppins fond didnt support tabular-nums.
+    - second: when set to not running, save stop_time, stop updating
 */
 
 const display = document.getElementById("display");
@@ -24,24 +29,26 @@ let stop_time;
 
 /* defining what happens when the timer runs*/
 function update_Display(start_time) {
-    let relative_time = Date.now() - start_time;
-    let sec_to = 1000;
-    let min_to = sec_to * 60;
-    let hours_to = min_to * 60;
+    let relative_time = Date.now() - start_time; // sbustracting the start time from the current time
 
-    let hours = Math.floor(relative_time / hours_to);
-    relative_time -= hours * hours_to;
+    /* defining the conversion rates from the respective time to milsec*/
+    let conversions = [10];   
+    conversions.unshift(conversions[0] * 100);  //add the milisec to sec exchange rate
+    conversions.unshift(conversions[0] * 60);   // add the min to milisec exhange rate
+    conversions.unshift(conversions[0] * 60);   // add the hours to milisec exchange rate
 
-    let min = Math.floor(relative_time / min_to);
-    relative_time -= min * min_to;
+    /*extracting the actual values for hours, min, sec from the milisec count*/
+    let times = [];
+    for (i = 0; i < conversions.length; i++) {
+        times.push(Math.floor(relative_time / conversions[i])); // adding the value to times
+        relative_time -= times[i] * conversions[i]; // substracing the acounted for value, e.g.: relative_time - sec = relative_time - (secs * 1000)
+        times[i] = String(times[i]).padStart(2,"0");    // making the values always 2 digits wide
+    }
 
-    let sec = Math.floor(relative_time / sec_to);
-    relative_time -= sec * sec_to;
-
-    milisec10 = Math.round(relative_time / 10);
-
-    if (hours === 0) {display.textContent = `${hours}.${min}.${sec}.${milisec10}`}
-    else {display.textContent = `${min}.${sec}.${milisec10}`}
+    /*displaying the times*/
+    if (times[0] === 0) {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`} //only displaying an hour value if there is one   
+    else {display.textContent = `${times[1]}.${times[2]}.${times[3]}`}
+    return times;
 }
 
 
@@ -56,7 +63,7 @@ start_stop_btn.onclick = function() {
     }
     else {
         running = false;
-        stop_time = time.getTime();
+        stop_time = Date.now();
     }
 }
 
