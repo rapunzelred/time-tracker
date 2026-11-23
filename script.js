@@ -13,7 +13,9 @@
         - clicking at a button in the dropdown menu sellects the category of the current timer. done
         - we also reset the timer   done
     - make the save table work 
-        - saving in the dropwdown menu saves category, start, stop, elapsed into a new tr with th,td,td,td
+        - saving in the dropwdown menu saves category, start, stop, elapsed into a new tr with th,td,td,td done
+        - the of start and stop must be the actual time in the day while start/stop. use Date.getHours etc. for this
+            - should also include the Date
 */
 
 /* --------19.11:--------
@@ -37,6 +39,16 @@ let update;
 function update_Display(start_time) {
     let relative_time = Date.now() - start_time; // sbustracting the start time from the current time
 
+    /*extracting the actual values for hours, min, sec from the milisec count*/
+    let times = converter(relative_time);
+
+    /*displaying the times*/
+    if (times[0] === 0) {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`} //only displaying an hour value if there is one   
+    else {display.textContent = `${times[1]}.${times[2]}.${times[3]}`}
+    return times;
+}
+
+function converter(time) {
     /* defining the conversion rates from the respective time to milsec*/
     let conversions = [10];   
     conversions.unshift(conversions[0] * 100);  //add the milisec to sec exchange rate
@@ -45,19 +57,13 @@ function update_Display(start_time) {
 
     /*extracting the actual values for hours, min, sec from the milisec count*/
     let times = [];
-    for (i = 0; i < conversions.length; i++) {
-        times.push(Math.floor(relative_time / conversions[i])); // adding the value to times
-        relative_time -= times[i] * conversions[i]; // substracing the acounted for value, e.g.: relative_time - sec = relative_time - (secs * 1000)
+    for (let i = 0; i < conversions.length; i++) {
+        times.push(Math.floor(time / conversions[i])); // adding the value to times
+        time -= times[i] * conversions[i]; // substracing the acounted for value, e.g.: relative_time - sec = relative_time - (secs * 1000)
         times[i] = String(times[i]).padStart(2,"0");    // making the values always 2 digits wide
     }
-
-    /*displaying the times*/
-    if (times[0] === 0) {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`} //only displaying an hour value if there is one   
-    else {display.textContent = `${times[1]}.${times[2]}.${times[3]}`}
     return times;
 }
-
-
 
 /* now we will define what will happen if we press the start stop button*/
 let running = false; // tracks if the timer is running or not
@@ -98,7 +104,7 @@ reset_btn.onclick = reset;
 /* get the textContent of the option buttons */
 const opt_btns = document.getElementsByClassName("optBtns"); // list with all option buttons
 let opt_btn_content = [];
-for (i = 0; i < opt_btns.length; i++) {
+for (let i = 0; i < opt_btns.length; i++) {
     opt_btn_content.push(document.getElementById(opt_btns[i].id).textContent); //adding the textContent of all buttons to opt_btn_content
 }
 
@@ -106,10 +112,11 @@ for (i = 0; i < opt_btns.length; i++) {
 let selected_option;
 for (let i = 0; i < opt_btn_content.length; i++) {
     document.getElementById(opt_btns[i].id).onclick = function() {
-    if (running) {
-        stop_time = Date.now(); // save stop_time
-    }
+        if (running) {
+            stop_time = Date.now(); // save stop_time
+        }
     selected_option = opt_btn_content[i]; //saving the save-category
+    table_append(selected_option, rel_start_time, start_time, stop_time);
     reset(); // reseting the display
     }
 }
@@ -117,4 +124,23 @@ for (let i = 0; i < opt_btn_content.length; i++) {
 
 /*-----------------------------------------------------SECTION THREE: SAVE TABLE-----------------------------------------------------*/
 
-/* we basically just need a funciton which appends a new row to the table and puts the start, stop, elapsed time there and the category*/
+/*creates a new tr, creates 4 entries in the tr with the given parameters, and appends the tr to the tbody*/
+function table_append(selected_option, rel_start_time, start_time, stop_time) {
+    let parameters = [selected_option, (stop_time - rel_start_time), start_time, stop_time];
+    let new_row = document.createElement("tr"); //create a new row
+    document.querySelector("tbody").append(new_row); // append it to the table
+    for (let i = 0; i < parameters.length; i++) {
+        let entry;
+        if (i === 0) {
+            entry = document.createElement("th"); // first row should be th
+        }
+        else {
+            let times = converter(parameters[i]); // if the parameter is a time, we want it in h, m, s
+            parameters[i] = times[0] === "00" ? `${times[1]}m ${times[2]}s` : `${times[0]}h ${times[1]}m ${times[2]}s`; // dont include hours if === 0
+            console.log(parameters[i]);
+            entry = document.createElement("td"); // all other rows td
+        }
+        entry.textContent = parameters[i]; //add the give text
+        document.querySelector("tbody").lastChild.appendChild(entry); // append the Element to the tr
+    }   
+}
