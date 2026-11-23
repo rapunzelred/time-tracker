@@ -10,7 +10,7 @@
             - when set to not running, save stop_time, stop updating    done
             - add reset button functionality    done
     - make dropdown menu work 
-        - clicking at a button in the dropdown menu sellects the category of the current timer.
+        - clicking at a button in the dropdown menu sellects the category of the current timer. done
         - we also reset the timer   done
     - make the save table work 
         - saving in the dropwdown menu saves category, start, stop, elapsed into a new tr with th,td,td,td
@@ -30,6 +30,7 @@ const start_stop_btn = document.getElementById("startStopBtn");
 const reset_btn = document.getElementById("resetBtn");
 let start_time;
 let stop_time;
+let rel_start_time;
 let update;
 
 /* defining what happens when the timer runs*/
@@ -65,11 +66,12 @@ start_stop_btn.onclick = function() {
         running = true;
         if (start_time === undefined) { // if start time is not defined/ there is no time already on the display, we get a new one
             start_time = Date.now(); // get the start time
+            rel_start_time = start_time; // this is the relative time, it is needed so that the timer still works if we stop and start again
         }
         else {  // if we are only resuming, add the time which passed since stopping to the start, since the start time is absolute
-            start_time += Date.now() - stop_time;
+            rel_start_time += Date.now() - stop_time;
         }
-        update = setInterval(update_Display, 10, start_time);
+        update = setInterval(update_Display, 10, rel_start_time);
     }
     else {
         clearInterval(update);
@@ -80,7 +82,9 @@ start_stop_btn.onclick = function() {
 
 /* defining functionality of the reset button */
 function reset() {
-    start_time = undefined; // reseting the start_time
+    start_time = undefined; // reseting the times
+    rel_start_time = undefined;
+    stop_time = undefined;
     display.textContent = `00.00.00`;   // reseting the display
     if (running) {  // if running we stop the timer
         clearInterval(update);
@@ -91,15 +95,26 @@ reset_btn.onclick = reset;
 
 /*-----------------------------------------------------SECTION TWO: SAVE BUTTON-----------------------------------------------------*/
 
-const opt_btn_container = document.getElementById("options");
-const opt_btn_content = ["ana3", "theo2", "exphys3", "neural net", "projects"]; // TODO: list is hardcoded??
-const opt_btns = document.getElementsByClassName("optBtns");
-let selected_option;
-
-/* if we click one of the opt_btns we reset the timer*/
-opt_btn_container.onclick = reset;  // TODO: is this really needed? could just do it when button pressed
-
-/* if we click on the 0th button we select the content of the button as selected_option */
-document.getElementById(opt_btns[0].id).onclick = function() {  // TODO: no loop?
-    selected_option = opt_btn_content[0];
+/* get the textContent of the option buttons */
+const opt_btns = document.getElementsByClassName("optBtns"); // list with all option buttons
+let opt_btn_content = [];
+for (i = 0; i < opt_btns.length; i++) {
+    opt_btn_content.push(document.getElementById(opt_btns[i].id).textContent); //adding the textContent of all buttons to opt_btn_content
 }
+
+/* if we click on a button we reset the display and save the textContent*/
+let selected_option;
+for (let i = 0; i < opt_btn_content.length; i++) {
+    document.getElementById(opt_btns[i].id).onclick = function() {
+    if (running) {
+        stop_time = Date.now(); // save stop_time
+    }
+    selected_option = opt_btn_content[i]; //saving the save-category
+    reset(); // reseting the display
+    }
+}
+
+
+/*-----------------------------------------------------SECTION THREE: SAVE TABLE-----------------------------------------------------*/
+
+/* we basically just need a funciton which appends a new row to the table and puts the start, stop, elapsed time there and the category*/
