@@ -96,6 +96,7 @@ function reset() {
     start_time = undefined; // reseting the times
     rel_start_time = undefined;
     last_stop = undefined;
+    stop_time = undefined;
     display.textContent = `00.00.00`;   // reseting the display
     if (running) {  // if running we stop the timer
         clearInterval(update);
@@ -117,6 +118,10 @@ for (let i = 0; i < opt_btns.length; i++) {
 let selected_option;
 for (let i = 0; i < opt_btn_content.length; i++) {
     document.getElementById(opt_btns[i].id).onclick = function() {
+        if (start_time === undefined) {
+            console.log("cant save nothing silly you!");
+            return;
+        }
         if (running) {
             last_stop = Date.now(); // save stop_time
             stop_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
