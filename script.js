@@ -26,12 +26,16 @@
     - started implementation of save
 */
 
+/* --------24.11:--------
+    - making start and stop time work. i need to change the strcture of my program a bit for that
+*/
+
 /* -----------------------------------------------------FIRST SECTION: making the timer work-----------------------------------------------------*/
 const display = document.getElementById("display");
 const start_stop_btn = document.getElementById("startStopBtn");
 const reset_btn = document.getElementById("resetBtn");
 let start_time;
-let stop_time;
+let last_stop;
 let rel_start_time;
 let update;
 
@@ -71,18 +75,19 @@ start_stop_btn.onclick = function() {
     if (!running) {
         running = true;
         if (start_time === undefined) { // if start time is not defined/ there is no time already on the display, we get a new one
-            start_time = Date.now(); // get the start time
-            rel_start_time = start_time; // this is the relative time, it is needed so that the timer still works if we stop and start again
+            rel_start_time = Date.now();
+            start_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
         }
         else {  // if we are only resuming, add the time which passed since stopping to the start, since the start time is absolute
-            rel_start_time += Date.now() - stop_time;
+            rel_start_time += Date.now() - last_stop;
         }
         update = setInterval(update_Display, 10, rel_start_time);
     }
     else {
         clearInterval(update);
         running = false;
-        stop_time = Date.now();
+        last_stop = Date.now();
+        stop_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
     }
 }
 
@@ -90,7 +95,7 @@ start_stop_btn.onclick = function() {
 function reset() {
     start_time = undefined; // reseting the times
     rel_start_time = undefined;
-    stop_time = undefined;
+    last_stop = undefined;
     display.textContent = `00.00.00`;   // reseting the display
     if (running) {  // if running we stop the timer
         clearInterval(update);
@@ -113,10 +118,11 @@ let selected_option;
 for (let i = 0; i < opt_btn_content.length; i++) {
     document.getElementById(opt_btns[i].id).onclick = function() {
         if (running) {
-            stop_time = Date.now(); // save stop_time
+            last_stop = Date.now(); // save stop_time
+            stop_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
         }
     selected_option = opt_btn_content[i]; //saving the save-category
-    table_append(selected_option, rel_start_time, start_time, stop_time);
+    table_append(selected_option, rel_start_time, start_time, stop_time, last_stop);
     reset(); // reseting the display
     }
 }
@@ -125,22 +131,28 @@ for (let i = 0; i < opt_btn_content.length; i++) {
 /*-----------------------------------------------------SECTION THREE: SAVE TABLE-----------------------------------------------------*/
 
 /*creates a new tr, creates 4 entries in the tr with the given parameters, and appends the tr to the tbody*/
-function table_append(selected_option, rel_start_time, start_time, stop_time) {
-    let parameters = [selected_option, (stop_time - rel_start_time), start_time, stop_time];
+function table_append(selected_option, rel_start_time, start_time, stop_time, last_stop) {
+    let parameters = [selected_option, (last_stop - rel_start_time), start_time, stop_time];
     let new_row = document.createElement("tr"); //create a new row
     document.querySelector("tbody").append(new_row); // append it to the table
     for (let i = 0; i < parameters.length; i++) {
         let entry;
         if (i === 0) {
             entry = document.createElement("th"); // first row should be th
+            entry.textContent = parameters[i];
         }
         else {
-            let times = converter(parameters[i]); // if the parameter is a time, we want it in h, m, s
-            parameters[i] = times[0] === "00" ? `${times[1]}m ${times[2]}s` : `${times[0]}h ${times[1]}m ${times[2]}s`; // dont include hours if === 0
-            console.log(parameters[i]);
+            let times;
             entry = document.createElement("td"); // all other rows td
+            if (i === 1) {
+                times = converter(parameters[i]); // if the parameter is a time, we want it in h, m, s
+                parameters[i] = times[0] == "00" ? `${times[1]}m ${times[2]}s` : `${times[0]}h ${times[1]}m ${times[2]}s`; // dont include hours if === 0
+                entry.textContent = parameters[i]; //add the give text
+            }
+            else {
+                entry.textContent = `${parameters[i][0]}.${parameters[i][1]}  ${parameters[i][2]}:${parameters[i][3]}`
+            }
         }
-        entry.textContent = parameters[i]; //add the give text
         document.querySelector("tbody").lastChild.appendChild(entry); // append the Element to the tr
     }   
 }
