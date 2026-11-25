@@ -47,7 +47,7 @@ function update_Display(start_time) {
     let times = converter(relative_time);
 
     /*displaying the times*/
-    if (times[0] === 0) {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`} //only displaying an hour value if there is one   
+    if (times[0] !== "00") {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`} //only displaying an hour value if there is one   
     else {display.textContent = `${times[1]}.${times[2]}.${times[3]}`}
     return times;
 }
