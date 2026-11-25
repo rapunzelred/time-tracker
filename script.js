@@ -30,6 +30,11 @@
     - making start and stop time work. i need to change the strcture of my program a bit for that
 */
 
+/* --------24.11:--------
+    - fixed some minor bugs.
+    - now lets do our last big thing. implementing local storage, so that your times get saved.
+*/
+
 /* -----------------------------------------------------FIRST SECTION: making the timer work-----------------------------------------------------*/
 const display = document.getElementById("display");
 const start_stop_btn = document.getElementById("startStopBtn");
