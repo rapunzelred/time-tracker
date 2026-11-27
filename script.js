@@ -33,6 +33,8 @@
 /* --------24.11:--------
     - fixed some minor bugs.
     - now lets do our last big thing. implementing local storage, so that your times get saved.
+        - wann immer ich zeiten speicher sollten sie mit localStorage.setItem gespeichert werden.
+        - die tabelle ruft einfach all diese auf.
 */
 
 /* -----------------------------------------------------FIRST SECTION: making the timer work-----------------------------------------------------*/
@@ -132,7 +134,7 @@ for (let i = 0; i < opt_btn_content.length; i++) {
             stop_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
         }
     selected_option = opt_btn_content[i]; //saving the save-category
-    table_append(selected_option, rel_start_time, start_time, stop_time, last_stop);
+    save_entry(selected_option, rel_start_time, start_time, stop_time, last_stop);
     reset(); // reseting the display
     }
 }
@@ -141,8 +143,14 @@ for (let i = 0; i < opt_btn_content.length; i++) {
 /*-----------------------------------------------------SECTION THREE: SAVE TABLE-----------------------------------------------------*/
 
 /*creates a new tr, creates 4 entries in the tr with the given parameters, and appends the tr to the tbody*/
-function table_append(selected_option, rel_start_time, start_time, stop_time, last_stop) {
+function save_entry(selected_option, rel_start_time, start_time, stop_time, last_stop) {
     let parameters = [selected_option, (last_stop - rel_start_time), start_time, stop_time];
+    save_localStorage(parameters); // save parameters to local Storage 
+    append_table(parameters); // append to table  
+}
+
+/* append the data to the table */
+function append_table(parameters) {
     let new_row = document.createElement("tr"); //create a new row
     document.querySelector("tbody").append(new_row); // append it to the table
     for (let i = 0; i < parameters.length; i++) {
@@ -164,5 +172,32 @@ function table_append(selected_option, rel_start_time, start_time, stop_time, la
             }
         }
         document.querySelector("tbody").lastChild.appendChild(entry); // append the Element to the tr
-    }   
+    }
+}
+
+/*-----------------------------------------------------SECTION FOUR: LOCAL STORAGE-----------------------------------------------------*/
+
+/* read out the localStorage entry_count value and load it. if it doenst exist yet, create it.*/
+if (!localStorage.entry_count) {
+    localStorage.setItem("entry_count", 0);
+}
+else load_entries;
+
+/* if this function is called, it saves the parameters to local Storage*/
+function save_localStorage(parameters) {
+    localStorage.entry_count++; //increment the entry_count
+    for (let i = 0; i < parameters.length; i++) {
+        localStorage.setItem(`entry:${localStorage.entry_count},column:${i}`, parameters[i]);
+    }
+}
+
+/* load table entries at the beginning of the programm */
+function load_entries() {
+    for (let i = 0; i < localStorage.entry_count; i++) {
+        let parameters = []; //this will be our parameter list
+        for (let j = 0; j < 4; j++) {
+            parameters.push(localStorage.getItem(`entry: ${i} column: ${j}`));
+        }
+        append_table(parameters);
+    }
 }
