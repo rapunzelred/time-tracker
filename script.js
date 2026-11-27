@@ -181,22 +181,34 @@ function append_table(parameters) {
 if (!localStorage.entry_count) {
     localStorage.setItem("entry_count", 0);
 }
-else load_entries;
+else {load_entries();}
 
 /* if this function is called, it saves the parameters to local Storage*/
 function save_localStorage(parameters) {
     localStorage.entry_count++; //increment the entry_count
     for (let i = 0; i < parameters.length; i++) {
-        localStorage.setItem(`entry:${localStorage.entry_count},column:${i}`, parameters[i]);
+        if (i > 1) {
+            localStorage.setItem(`entry:${localStorage.entry_count},column:${i}`, JSON.stringify(parameters[i]));
+        }
+        else {
+            localStorage.setItem(`entry:${localStorage.entry_count},column:${i}`, parameters[i]);
+        }
+        console.log("Hello!");
     }
 }
 
 /* load table entries at the beginning of the programm */
 function load_entries() {
-    for (let i = 0; i < localStorage.entry_count; i++) {
+    console.log("Hello!");
+    for (let i = 1; i <= localStorage.entry_count; i++) {
         let parameters = []; //this will be our parameter list
         for (let j = 0; j < 4; j++) {
-            parameters.push(localStorage.getItem(`entry: ${i} column: ${j}`));
+            if (j > 1) {
+                parameters.push(JSON.parse(localStorage.getItem(`entry:${i},column:${j}`)));
+            }
+            else {
+                parameters.push(localStorage.getItem(`entry:${i},column:${j}`));
+            }
         }
         append_table(parameters);
     }
