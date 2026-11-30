@@ -51,12 +51,20 @@ All done. The last point was solved differently than planned: start and stop are
 
 # RETROSPECTIVE
 
-My first project! It was fun. Just doing something, making something, feels so good. Also, I  was very careful to not use AI while building and learning, except for syntax questions. Good decision. Then, when I felt I was completely done and cant find any better implementations, I asked Claude what could be better. This way I get the best of both worlds, actually learning to do things myself, while still being able to use AI for what its best at (for learning); giving you help uniquely tailored to your situation. I learned a lot about how code should be structured when the scope gets bigger. I should implement more helper functions, each with exaclty one purpose. I should watch out for my code to keep concise. The biggest problem was the data structure at the end. Next time I should put more conscious effort into that. 
+My first project, and it was fun. Just building something and seeing it work feels great.
 
-Things I thought about implementing, but decided against: 
-- a weekly, monthly, yearly summary of your tracked times
-    - including a bettter UI for your data, instead of just a table
+I was careful not to use AI while building and learning, except for syntax questions, and a final comment plus naming cleanup.That was a good decision. Only when I felt completely done and couldn't find anything left to improve did I ask Claude for a review. That way I get the best of both worlds: I actually learn to do things myself, and I still use AI for what it's best at when learning, which is feedback tailored to my exact situation.
 
-maybe in the near or distant future I will decide to work on those.
+What I learned:
+- how to structure code once the scope gets bigger
+- use more helper functions, each with exactly one purpose
+- keep the code concise
+- the biggest problem was the data structure. Next time I'll think about it consciously before I start coding.
+
+Things I thought about implementing but decided against:
+- a weekly, monthly and yearly summary of the tracked times
+    - including a better UI for the data instead of just a table
+
+Maybe I'll work on those in the near or distant future.
 
 On to the next one!
