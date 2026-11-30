@@ -59,7 +59,7 @@ table {
   margin: auto;
   margin-top: 50px;
 }
-#tableWrapper {
+.tableWraper {
   overflow-x: auto;
 }
 
