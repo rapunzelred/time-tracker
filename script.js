@@ -1,178 +1,132 @@
-/* -----------------------------------------------------SECTION ONE: making the timer work-----------------------------------------------------*/
+/* ---------- Timer ---------- */
 const display = document.getElementById("display");
-const start_stop_btn = document.getElementById("startStopBtn");
-const reset_btn = document.getElementById("resetBtn");
-let start_time;
-let last_stop;
-let rel_start_time;
-let update;
+const startStopBtn = document.getElementById("startStopBtn");
+const resetBtn = document.getElementById("resetBtn");
 
-/* now we will define what will happen if we press the start stop button*/
-let running = false; // tracks if the timer is running or not
-start_stop_btn.onclick = function() {
+let startTime;     // when the timer was first started; saved with the entry
+let stopTime;      // when the timer was last stopped
+let relStartTime;  // startTime shifted forward by all paused time, so Date.now() - relStartTime = elapsed
+let timerInterval;
+let running = false;
+
+startStopBtn.onclick = function() {
     if (!running) {
         running = true;
-        if (start_time === undefined) { // if start time is not defined/ there is no time already on the display, we get a new one
-            rel_start_time = Date.now();
-            start_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
+        if (startTime === undefined) {
+            relStartTime = Date.now();
+            startTime = Date.now();
         }
-        else {  // if we are only resuming, add the time which passed since stopping to the start, since the start time is absolute
-            rel_start_time += Date.now() - last_stop;
+        else {
+            // resuming: shift the start forward by the pause, so paused time isn't counted
+            relStartTime += Date.now() - stopTime;
         }
-        update = setInterval(update_Display, 10, rel_start_time);
+        timerInterval = setInterval(updateDisplay, 10, relStartTime);
     }
     else {
-        clearInterval(update);
+        clearInterval(timerInterval);
         running = false;
-        last_stop = Date.now();
-        stop_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
+        stopTime = Date.now();
     }
 }
 
-reset_btn.onclick = reset;
+resetBtn.onclick = reset;
 
-/*-----------------------------------------------------SECTION TWO: SAVING-----------------------------------------------------*/
+/* ---------- Saving ---------- */
+// each category button in the save dropdown saves the current time under its own label
+const optionBtns = document.getElementsByClassName("optBtns");
 
-/* get the textContent of the option buttons */
-const opt_btns = document.getElementsByClassName("optBtns"); // list with all option buttons
-let opt_btn_content = [];
-for (let i = 0; i < opt_btns.length; i++) {
-    opt_btn_content.push(document.getElementById(opt_btns[i].id).textContent); //adding the textContent of all buttons to opt_btn_content
-}
-
-/* if we click on a button we reset the display and save the textContent*/
-for (let i = 0; i < opt_btn_content.length; i++) {
-    document.getElementById(opt_btns[i].id).onclick = function() {
-        let selected_option;
-        if (start_time === undefined) {
+for (let i = 0; i < optionBtns.length; i++) {
+    optionBtns[i].onclick = function() {
+        if (startTime === undefined) {
             console.log("cant save nothing silly you!");
             return;
         }
+        // saving while running counts as stopping now
         if (running) {
-            last_stop = Date.now(); // save stop_time
-            stop_time = [new Date().getDate(), new Date().getMonth(), new Date().getHours(), new Date().getMinutes()];
+            stopTime = Date.now();
         }
-    selected_option = opt_btn_content[i]; //saving the save-category
-    save_entry(selected_option, rel_start_time, start_time, stop_time, last_stop);
-    reset(); // reseting the display
+        const category = optionBtns[i].textContent;
+        const elapsed = stopTime - relStartTime;
+        saveEntry(category, elapsed, startTime, stopTime);
+        reset();
     }
 }
 
-/*-----------------------------------------------------SECTION THREE: LOCAL STORAGE-----------------------------------------------------*/
-
-/* read out the localStorage entry_count value and load it. if it doenst exist yet, create it.*/
-if (!localStorage.entry_count) {
-    localStorage.setItem("entry_count", 0);
-}
-else {load_entries();}
+/* ---------- Load saved entries ---------- */
+// on the first visit nothing is stored yet: getItem gives null, so fall back to an empty list
+const entries = JSON.parse(localStorage.getItem("entries")) ?? [];
+entries.forEach(entry => appendTable(entry));
 
 
+/* ---------- Functions ---------- */
+// timerStart is passed in by setInterval, so a new interval is needed after every resume
+function updateDisplay(timerStart) {
+    const times = splitTime(Date.now() - timerStart);
 
-
-/*-----------------------------------------------------FUNCTIONS-----------------------------------------------------*/
-/* defining what happens when the timer runs*/
-function update_Display(start_time) {
-    let relative_time = Date.now() - start_time; // sbustracting the start time from the current time
-
-    /*extracting the actual values for hours, min, sec from the milisec count*/
-    let times = converter(relative_time);
-
-    /*displaying the times*/
-    if (times[0] !== "00") {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`} //only displaying an hour value if there is one   
+    // only show hours once there are any
+    if (times[0] !== "00") {display.textContent = `${times[0]}.${times[1]}.${times[2]}.${times[3]}`}
     else {display.textContent = `${times[1]}.${times[2]}.${times[3]}`}
-    return times;
 }
 
-function converter(time) {
-    /* defining the conversion rates from the respective time to milsec*/
-    let conversions = [10];   
-    conversions.unshift(conversions[0] * 100);  //add the milisec to sec exchange rate
-    conversions.unshift(conversions[0] * 60);   // add the min to milisec exhange rate
-    conversions.unshift(conversions[0] * 60);   // add the hours to milisec exchange rate
+// splits a duration in ms into zero-padded strings: [hours, minutes, seconds, centiseconds]
+function splitTime(time) {
+    // ms per unit, built from the smallest unit up: 10 ms (centisecond), 1 s, 1 min, 1 h
+    let msPerUnit = [10];
+    msPerUnit.unshift(msPerUnit[0] * 100);
+    msPerUnit.unshift(msPerUnit[0] * 60);
+    msPerUnit.unshift(msPerUnit[0] * 60);
 
-    /*extracting the actual values for hours, min, sec from the milisec count*/
     let times = [];
-    for (let i = 0; i < conversions.length; i++) {
-        times.push(Math.floor(time / conversions[i])); // adding the value to times
-        time -= times[i] * conversions[i]; // substracing the acounted for value, e.g.: relative_time - sec = relative_time - (secs * 1000)
-        times[i] = String(times[i]).padStart(2,"0");    // making the values always 2 digits wide
+    for (let i = 0; i < msPerUnit.length; i++) {
+        times.push(Math.floor(time / msPerUnit[i]));
+        time -= times[i] * msPerUnit[i]; // keep only the remainder for the smaller units
+        times[i] = String(times[i]).padStart(2,"0");
     }
     return times;
 }
 
-/* defining functionality of the reset button */
 function reset() {
-    start_time = undefined; // reseting the times
-    rel_start_time = undefined;
-    last_stop = undefined;
-    stop_time = undefined;
-    display.textContent = `00.00.00`;   // reseting the display
-    if (running) {  // if running we stop the timer
-        clearInterval(update);
+    startTime = undefined;
+    relStartTime = undefined;
+    stopTime = undefined;
+    display.textContent = `00.00.00`;
+    if (running) {
+        clearInterval(timerInterval);
         running = false;
     }
 }
 
-/* append the data to the table */
-function append_table(parameters) {
-    let new_row = document.createElement("tr"); //create a new row
-    document.querySelector("tbody").append(new_row); // append it to the table
-    for (let i = 0; i < parameters.length; i++) {
-        let entry;
-        if (i === 0) {
-            entry = document.createElement("th"); // first row should be th
-            entry.textContent = parameters[i];
-        }
-        else {
-            let times;
-            entry = document.createElement("td"); // all other rows td
-            if (i === 1) {
-                times = converter(parameters[i]); // if the parameter is a time, we want it in h, m, s
-                parameters[i] = times[0] == "00" ? `${times[1]}m ${times[2]}s` : `${times[0]}h ${times[1]}m ${times[2]}s`; // dont include hours if === 0
-                entry.textContent = parameters[i]; //add the give text
-            }
-            else {
-                entry.textContent = `${parameters[i][0]}.${parameters[i][1]}  ${parameters[i][2]}:${parameters[i][3]}`
-            }
-        }
-        document.querySelector("tbody").lastChild.appendChild(entry); // append the Element to the tr
-    }
+function appendTable(entry) {
+    const row = document.createElement("tr");
+    addCell(row, "th", entry.category);
+    addCell(row, "td", formatDuration(entry.elapsed));
+    addCell(row, "td", formatDate(entry.start));
+    addCell(row, "td", formatDate(entry.stop));
+    document.querySelector("tbody").append(row);
 }
 
-/* if this function is called, it saves the parameters to local Storage*/
-function save_localStorage(parameters) {
-    localStorage.entry_count++; //increment the entry_count
-    for (let i = 0; i < parameters.length; i++) {
-        if (i > 1) {
-            localStorage.setItem(`entry:${localStorage.entry_count},column:${i}`, JSON.stringify(parameters[i]));
-        }
-        else {
-            localStorage.setItem(`entry:${localStorage.entry_count},column:${i}`, parameters[i]);
-        }
-        console.log("Hello!");
-    }
+function formatDuration(time) {
+    const times = splitTime(time);
+    return times[0] == "00" ? `${times[1]}m ${times[2]}s`:`${times[0]}h ${times[1]}m ${times[2]}s`
 }
 
-/*creates a new tr, creates 4 entries in the tr with the given parameters, and appends the tr to the tbody*/
-function save_entry(selected_option, rel_start_time, start_time, stop_time, last_stop) {
-    let parameters = [selected_option, (last_stop - rel_start_time), start_time, stop_time];
-    save_localStorage(parameters); // save parameters to local Storage 
-    append_table(parameters); // append to table  
+function formatDate(time) {
+    const d = new Date(time);
+    // getMonth() is 0-based (January = 0)
+    return `${d.getDate()}.${d.getMonth() + 1} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-/* load table entries at the beginning of the programm */
-function load_entries() {
-    console.log("Hello!");
-    for (let i = 1; i <= localStorage.entry_count; i++) {
-        let parameters = []; //this will be our parameter list
-        for (let j = 0; j < 4; j++) {
-            if (j > 1) {
-                parameters.push(JSON.parse(localStorage.getItem(`entry:${i},column:${j}`)));
-            }
-            else {
-                parameters.push(localStorage.getItem(`entry:${i},column:${j}`));
-            }
-        }
-        append_table(parameters);
-    }
+function addCell(row, tag, text) {
+    const cell = document.createElement(tag);
+    cell.textContent = text;
+    row.append(cell);
+}
+
+// entries are stored raw (ms and timestamps) and only formatted for display.
+// the keys start/stop must stay as they are, or already saved entries won't load.
+function saveEntry(category, elapsed, start, stop) {
+    const entry = {category, elapsed, start, stop};
+    entries.push(entry);
+    localStorage.setItem("entries", JSON.stringify(entries));
+    appendTable(entry);
 }
